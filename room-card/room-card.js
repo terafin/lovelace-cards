@@ -3,10 +3,10 @@
  * Frigg-authored 2026-06-30. NO build step (vanilla JS custom element).
  * https://github.com/terafin/lovelace-cards
  *
- * Thin "config compiler": takes a small room config and emits a
- * vertical-stack-in-card + mushroom-climate + glance + expander stack, so it's
- * visually consistent and reuses installed cards. Edit a room via the normal
- * visual editor (ha-form). Change LAYOUT once here -> every room updates.
+ * Thin "config compiler": from a small config it builds a
+ * vertical-stack-in-card + mushroom-climate + glance + expander stack, reusing
+ * cards you already have, with a native ha-form editor (rooms stay UI-editable).
+ * Change LAYOUT once here -> every room updates.
  *
  * Two archetypes:
  *   - FULL    (has `climate`): thermostat header + control glance row + optional "More..."
@@ -14,6 +14,8 @@
  * Auto-picks COMPACT when there's no `climate`; force with `compact: true`.
  *
  * Requires (HACS): mushroom, vertical-stack-in-card, expander-card, card-mod.
+ * Note: use a normal climate entity (one that supports turn_off) for `climate`;
+ * preset-only water-heater-style climates should keep a native tile.
  *
  * config:
  *   type: custom:room-card
@@ -22,7 +24,7 @@
  *   sensors: [sensor.living_room_temperature] # temp/humidity readout (shown in the row)
  *   occupancy: binary_sensor.living_room_occupancy
  *   controls: [light.x, cover.y, switch.z, fan.w]
- *   more: [vacuum.main_vacuum, media_player.living_room]   # optional "More..." (entities or full card configs)
+ *   more: [vacuum.main_vacuum, media_player.living_room]   # entities OR full card configs
  *   extra: [ ...card configs... ]             # FULL only: bespoke cards inline (media row, now-playing...)
  *   compact: false                            # optional override
  */
@@ -31,14 +33,14 @@
 const NAME_HEADING_STYLE =
   ".container { min-height: 0 !important; align-items: center; padding: 2px 16px !important; margin: 0 !important; }\n" +
   ".title { font-size: 14px !important; font-weight: 500 !important; }\n";
-// glance control icons — standard size, tight padding, 16px left to line up.
+// glance control icons — standard size, tight, no active-state background box.
 const GLANCE_ICON_STYLE =
   ":host { --mdc-icon-size: 24px; }\n" +
   "ha-card { padding: 0 !important; }\n" +
   ".card-content, .entities { padding: 2px 16px !important; margin: 0 !important; justify-content: flex-start !important; }\n" +
-  ".entities .entity { padding: 0 !important; min-height: 0 !important; height: 30px !important; }\n" +
+  ".entities .entity { padding: 0 !important; min-height: 0 !important; height: 30px !important; background: none !important; }\n" +
   ".entities .entity .name, .entities .entity .state { display: none !important; }\n" +
-  ".entities .entity state-badge { width: 30px !important; height: 30px !important; line-height: 30px !important; --mdc-icon-size: 24px !important; }\n";
+  ".entities .entity state-badge { width: 30px !important; height: 30px !important; line-height: 30px !important; --mdc-icon-size: 24px !important; background: none !important; box-shadow: none !important; border-radius: 0 !important; }\n";
 // pull the control row up into the tall climate header (FULL rooms only — would clip a compact name heading)
 const FULL_GLANCE_PULL = ":host { display: block; margin-top: -8px !important; }\n";
 // tighten the mushroom-climate header card's bottom padding
@@ -210,4 +212,4 @@ window.customCards.push({
   preview: true,
   documentationURL: "https://github.com/terafin/lovelace-cards",
 });
-console.info("%c ROOM-CARD %c v0.5.9 ", "color:white;background:#44739e;font-weight:700", "color:#44739e");
+console.info("%c ROOM-CARD %c v0.6.0 ", "color:white;background:#44739e;font-weight:700", "color:#44739e");
