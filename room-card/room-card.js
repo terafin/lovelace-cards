@@ -14,8 +14,8 @@
  * Auto-picks COMPACT when there's no `climate`; force with `compact: true`.
  *
  * Requires (HACS): mushroom, vertical-stack-in-card, expander-card, card-mod.
- * Note: use a normal climate entity (one that supports turn_off) for `climate`;
- * preset-only water-heater-style climates should keep a native tile.
+ * Note: `climate` should be a normal thermostat (supports turn_off); the card
+ * uses tap=more-info so preset-only water-heater climates won't error either.
  *
  * config:
  *   type: custom:room-card
@@ -33,17 +33,18 @@
 const NAME_HEADING_STYLE =
   ".container { min-height: 0 !important; align-items: center; padding: 2px 16px !important; margin: 0 !important; }\n" +
   ".title { font-size: 14px !important; font-weight: 500 !important; }\n";
-// glance control icons — standard size, tight, no active-state background box.
+// glance control icons — 24px, tight, LEFT-PACKED at any card width (flex, not width-filling
+// grid), no active-state background box. Hides the empty name/state lines that bloat the row.
 const GLANCE_ICON_STYLE =
   ":host { --mdc-icon-size: 24px; }\n" +
   "ha-card { padding: 0 !important; }\n" +
-  ".card-content, .entities { padding: 2px 16px !important; margin: 0 !important; justify-content: flex-start !important; }\n" +
-  ".entities .entity { padding: 0 !important; min-height: 0 !important; height: 30px !important; background: none !important; }\n" +
+  ".card-content, .entities { padding: 2px 16px !important; margin: 0 !important; display: flex !important; flex-flow: row wrap !important; justify-content: flex-start !important; gap: 2px 10px !important; }\n" +
+  ".entities .entity { padding: 0 !important; min-height: 0 !important; height: 30px !important; flex: 0 0 auto !important; width: 38px !important; background: none !important; }\n" +
   ".entities .entity .name, .entities .entity .state { display: none !important; }\n" +
   ".entities .entity state-badge { width: 30px !important; height: 30px !important; line-height: 30px !important; --mdc-icon-size: 24px !important; background: none !important; box-shadow: none !important; border-radius: 0 !important; }\n";
 // pull the control row up into the tall climate header (FULL rooms only — would clip a compact name heading)
 const FULL_GLANCE_PULL = ":host { display: block; margin-top: -8px !important; }\n";
-// tighten the mushroom-climate header card's bottom padding
+// tighten the mushroom-climate header card's vertical padding
 const CLIMATE_STYLE = "ha-card { padding-top: 0 !important; padding-bottom: 0 !important; }\n";
 // collapse the gap between stacked sub-cards inside the room card
 const STACK_STYLE =
@@ -113,6 +114,7 @@ class RoomCard extends HTMLElement {
         show_temperature_control: true,
         hvac_modes: [],
         layout: "horizontal",
+        tap_action: { action: "more-info" }, // avoid climate.turn_off on preset-only climates
         card_mod: { style: CLIMATE_STYLE },
       });
     }
@@ -212,4 +214,4 @@ window.customCards.push({
   preview: true,
   documentationURL: "https://github.com/terafin/lovelace-cards",
 });
-console.info("%c ROOM-CARD %c v0.6.0 ", "color:white;background:#44739e;font-weight:700", "color:#44739e");
+console.info("%c ROOM-CARD %c v0.6.2 ", "color:white;background:#44739e;font-weight:700", "color:#44739e");
